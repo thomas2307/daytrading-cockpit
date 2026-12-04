@@ -15,7 +15,7 @@
             <span class="bg-slate-800 text-xs px-2.5 py-1 rounded border border-slate-700 text-slate-300">Depot: 2.000 €</span>
         </header>
 
-        <!-- Signal-Eingabe -->
+        <!-- Signal-Eingabe (TradingView Setup) -->
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3 shadow-lg">
             <h2 class="text-sm font-semibold text-slate-300">Signal-Eingabe (TradingView Setup)</h2>
             <div class="grid grid-cols-2 gap-2">
@@ -89,7 +89,7 @@
     </div>
 
     <script>
-        // Key beim Start aus dem LocalStorage laden
+        // API-Key beim Laden der Seite aus dem LocalStorage abrufen
         window.addEventListener('DOMContentLoaded', () => {
             const savedKey = localStorage.getItem('gemini_api_key');
             if (savedKey) {
@@ -116,7 +116,7 @@
 
             saveApiKey();
 
-            // Strikte Money-Management Logik (2000€ Budget, 1% Max Risiko = 20€)
+            // Strikte Money-Management-Logik (2000 € Budget, max. 1% Risiko = 20 €)
             const maxRiskEur = 20.00;
             const stopLossPrice = Math.min(orbHigh * 0.997, vwap);
             const riskPerShare = price - stopLossPrice;
@@ -139,7 +139,8 @@ Analysiere folgenden Trade für ein 2.000 € Konto:
 - Berechneter Stop-Loss: ${stopLossPrice.toFixed(2)} $
 - Zielkurs (CRV 2:1): ${targetPrice.toFixed(2)} $
 
-Formuliere genau 3 prägnante, stichpunktartige Begründungen auf Deutsch, warum dieser Trade technisch sinnvoll ist und worauf der Trader jetzt bei der Ausführung achten muss. Verwendungsformate: Nutze **fett** für Überschriften.`;
+Formuliere genau 3 prägnante, stichpunktartige Begründungen auf Deutsch, warum dieser Trade technisch sinnvoll ist und worauf der Trader jetzt bei der Ausführung achten muss. 
+Formatiere deine Antwort mit **fett** für wichtige Begriffe und nutze normale Aufzählungspunkte (* ).`;
 
             document.getElementById('ticketOutput').classList.remove('hidden');
             document.getElementById('ticketTicker').innerText = ticker;
@@ -160,10 +161,11 @@ Formuliere genau 3 prägnante, stichpunktartige Begründungen auf Deutsch, warum
                 const data = await response.json();
                 const rawReply = data.candidates[0].content.parts[0].text;
                 
-                // Saubere HTML-Formatierung von Markdown (Sternchen zu <strong>)
+                // Markdown-Aufbereitung für sauberes HTML-Rendering
                 const formattedReply = rawReply
-                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                    .replace(/\n/g, '<br>');
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')  // Bold-Tags
+                    .replace(/^\*\s+/gm, '• ')                       // Bullet Points
+                    .replace(/\n/g, '<br>');                           // Zeilenumbrüche
 
                 document.getElementById('ticketReasoning').innerHTML = formattedReply;
             } catch (err) {
